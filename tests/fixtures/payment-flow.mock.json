@@ -1,0 +1,202 @@
+{
+  "base": {
+    "country": {
+      "id": "mock-country-{{suffix}}",
+      "code": "C{{suffix}}",
+      "nameCn": "测试国家",
+      "nameEn": "Testland"
+    },
+    "originCity": {
+      "id": "mock-city-{{suffix}}",
+      "code": "O{{suffix}}",
+      "nameCn": "测试城市",
+      "shortName": "测",
+      "province": "测试省",
+      "pinyin": "ceshi"
+    },
+    "warehouse": {
+      "id": "mock-warehouse-{{suffix}}",
+      "code": "W{{suffix}}",
+      "name": "测试仓库"
+    },
+    "port": {
+      "id": "mock-port-{{suffix}}",
+      "countryId": "mock-country-{{suffix}}",
+      "code": "P{{suffix}}",
+      "nameCn": "测试港",
+      "nameEn": "Test Port",
+      "city": "测试城市"
+    },
+    "forwarder": {
+      "id": "mock-forwarder-{{suffix}}",
+      "name": "测试货代 {{suffix}}",
+      "source": "PLATFORM",
+      "status": "APPROVED"
+    },
+    "channel": {
+      "id": "mock-channel-{{suffix}}",
+      "forwarderId": "mock-forwarder-{{suffix}}",
+      "countryId": "mock-country-{{suffix}}",
+      "name": "测试渠道 {{suffix}}",
+      "divisor": "6000.00",
+      "active": true
+    },
+    "priceList": {
+      "id": "mock-price-list-{{suffix}}",
+      "channelId": "mock-channel-{{suffix}}",
+      "filePath": "/tmp/{{suffix}}.csv",
+      "fileHash": "{{suffix}}",
+      "source": "PLATFORM",
+      "parseStatus": "PARSED",
+      "effectiveAt": "{{now}}"
+    }
+  },
+  "users": {
+    "sellerA": {
+      "id": "mock-seller-a-{{suffix}}",
+      "email": "it-a-{{suffixLower}}@test.local",
+      "password": "not-used",
+      "role": "SELLER",
+      "company": "测试卖家A",
+      "verified": true,
+      "verifyStatus": "APPROVED"
+    },
+    "sellerB": {
+      "id": "mock-seller-b-{{suffix}}",
+      "email": "it-b-{{suffixLower}}@test.local",
+      "password": "not-used",
+      "role": "SELLER",
+      "company": "测试卖家B",
+      "verified": true,
+      "verifyStatus": "APPROVED"
+    },
+    "admin": {
+      "id": "mock-admin-{{suffix}}",
+      "email": "it-admin-{{suffixLower}}@test.local",
+      "password": "not-used",
+      "role": "ADMIN"
+    }
+  },
+  "shipments": [
+    {
+      "id": "mock-shipment-a-{{suffix}}",
+      "userId": "mock-seller-a-{{suffix}}",
+      "channelId": "mock-channel-{{suffix}}",
+      "countryId": "mock-country-{{suffix}}",
+      "originCityId": "mock-city-{{suffix}}",
+      "warehouseId": "mock-warehouse-{{suffix}}",
+      "portId": "mock-port-{{suffix}}",
+      "productName": "集成测试货件A",
+      "pieces": 1,
+      "lengthCm": "10.00",
+      "widthCm": "20.00",
+      "heightCm": "30.00",
+      "grossWeightKg": "15.00",
+      "volumeWeightKg": "10.00",
+      "chargeableKg": "15.00",
+      "originalFreight": "1000.00",
+      "priceListId": "mock-price-list-{{suffix}}",
+      "departDate": "{{departDate}}",
+      "status": "MATCHED"
+    },
+    {
+      "id": "mock-shipment-b-{{suffix}}",
+      "userId": "mock-seller-b-{{suffix}}",
+      "channelId": "mock-channel-{{suffix}}",
+      "countryId": "mock-country-{{suffix}}",
+      "originCityId": "mock-city-{{suffix}}",
+      "warehouseId": "mock-warehouse-{{suffix}}",
+      "portId": "mock-port-{{suffix}}",
+      "productName": "集成测试货件B",
+      "pieces": 1,
+      "lengthCm": "10.00",
+      "widthCm": "20.00",
+      "heightCm": "30.00",
+      "grossWeightKg": "15.00",
+      "volumeWeightKg": "10.00",
+      "chargeableKg": "15.00",
+      "originalFreight": "1000.00",
+      "priceListId": "mock-price-list-{{suffix}}",
+      "departDate": "{{departDate}}",
+      "status": "MATCHED"
+    }
+  ],
+  "match": {
+    "id": "mock-match-{{suffix}}",
+    "code": "M{{suffix}}",
+    "status": "FEE_PENDING",
+    "forwarderId": "mock-forwarder-{{suffix}}",
+    "channelId": "mock-channel-{{suffix}}",
+    "countryId": "mock-country-{{suffix}}",
+    "originCityId": "mock-city-{{suffix}}",
+    "freightTotal": "1800.00",
+    "unitPrice": "3.0000",
+    "savingTotal": "200.00",
+    "platformFee": "20.00",
+    "paymentDeadline": "{{deadline1h}}"
+  },
+  "parties": [
+    {
+      "id": "mock-party-a-{{suffix}}",
+      "matchId": "mock-match-{{suffix}}",
+      "shipmentId": "mock-shipment-a-{{suffix}}",
+      "userId": "mock-seller-a-{{suffix}}",
+      "originalFreight": "1000.00",
+      "netSaving": "100.00",
+      "payFreight": "900.00",
+      "payPlatform": "10.00",
+      "confirmedAt": "{{now}}"
+    },
+    {
+      "id": "mock-party-b-{{suffix}}",
+      "matchId": "mock-match-{{suffix}}",
+      "shipmentId": "mock-shipment-b-{{suffix}}",
+      "userId": "mock-seller-b-{{suffix}}",
+      "originalFreight": "1000.00",
+      "netSaving": "100.00",
+      "payFreight": "900.00",
+      "payPlatform": "10.00",
+      "confirmedAt": "{{now}}"
+    }
+  ],
+  "payments": [
+    {
+      "id": "mock-payment-a-platform-{{suffix}}",
+      "matchId": "mock-match-{{suffix}}",
+      "userId": "mock-seller-a-{{suffix}}",
+      "type": "PLATFORM_FEE",
+      "amount": "10.00",
+      "status": "UNPAID"
+    },
+    {
+      "id": "mock-payment-a-freight-{{suffix}}",
+      "matchId": "mock-match-{{suffix}}",
+      "userId": "mock-seller-a-{{suffix}}",
+      "type": "FREIGHT",
+      "amount": "900.00",
+      "status": "UNPAID"
+    },
+    {
+      "id": "mock-payment-b-platform-{{suffix}}",
+      "matchId": "mock-match-{{suffix}}",
+      "userId": "mock-seller-b-{{suffix}}",
+      "type": "PLATFORM_FEE",
+      "amount": "10.00",
+      "status": "UNPAID"
+    },
+    {
+      "id": "mock-payment-b-freight-{{suffix}}",
+      "matchId": "mock-match-{{suffix}}",
+      "userId": "mock-seller-b-{{suffix}}",
+      "type": "FREIGHT",
+      "amount": "900.00",
+      "status": "UNPAID"
+    }
+  ],
+  "relation": {
+    "id": "mock-relation-{{suffix}}",
+    "inviterId": "mock-seller-b-{{suffix}}",
+    "inviteeId": "mock-seller-a-{{suffix}}",
+    "code": "INV{{suffix}}"
+  }
+}

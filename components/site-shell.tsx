@@ -120,7 +120,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
                   className={cn(
                     "whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors",
                     isActive(item)
-                      ? "bg-secondary text-foreground"
+                      ? "bg-accent text-accent-foreground"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -135,7 +135,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
                   className={cn(
                     "whitespace-nowrap rounded-md px-2 py-1 text-xs transition-colors",
                     isActive(item)
-                      ? "bg-secondary text-foreground"
+                      ? "bg-accent text-accent-foreground"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -150,7 +150,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
                   href={item.href}
                   className={cn(
                     "whitespace-nowrap rounded-md px-2.5 py-1 text-xs",
-                    isActive(item) ? "bg-secondary font-medium" : "text-muted-foreground",
+                    isActive(item) ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground",
                   )}
                 >
                   {item.label}

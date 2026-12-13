@@ -33,7 +33,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="border-b bg-gradient-to-b from-secondary/60 to-background">
+      <section className="border-b bg-gradient-to-b from-accent/70 to-background">
         <div className="container py-20 text-center">
           <p className="text-sm font-medium text-primary">跨境物流拼单平台</p>
           <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">

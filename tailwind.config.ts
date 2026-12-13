@@ -23,6 +23,8 @@ const config: Config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        xl: "var(--card-radius)",
+        "2xl": "calc(var(--card-radius) + 4px)",
       },
     },
   },

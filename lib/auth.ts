@@ -16,7 +16,12 @@ export interface SessionUser {
 }
 
 export const authOptions: NextAuthOptions = {
-  session: { strategy: "jwt", maxAge: 60 * 60 * 12 },
+  session: {
+    strategy: "jwt",
+    // 登录状态保留 30 天，并每小时滑动续期（updateAge 必须小于 maxAge，否则永不续期）
+    maxAge: 30 * 24 * 60 * 60,
+    updateAge: 60 * 60,
+  },
   pages: { signIn: "/login" },
   providers: [
     CredentialsProvider({

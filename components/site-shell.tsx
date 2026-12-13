@@ -10,12 +10,17 @@ import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string; exact?: boolean };
 
-const sellerNav: NavItem[] = [
+/** 拼单类目：主导航第一组 */
+const sellerCategoryNav: NavItem[] = [
   { href: "/market", label: "拼单广场（可选代理）", exact: true },
   { href: "/market/no-forwarder", label: "拼单广场（不可选代理）" },
   { href: "/market/express-first-mile", label: "快递派头程拼（不可选代理）" },
   { href: "/market/us-local", label: "美国同城卡派拼单" },
   { href: "/market/amazon", label: "亚马逊快拼" },
+];
+
+/** 账户与工具入口：主导航第二组，与类目用分隔线区分 */
+const sellerOtherNav: NavItem[] = [
   { href: "/orders", label: "我的拼单" },
   { href: "/shipments", label: "我的货件" },
   { href: "/my-forwarders", label: "我的货代" },
@@ -51,7 +56,7 @@ function Brand() {
         width={982}
         height={562}
         priority
-        className="h-16 w-auto"
+        className="h-12 w-auto"
       />
       跨境拼PIN
     </Link>
@@ -62,7 +67,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
   const pathname = usePathname();
   const role = session?.user?.role ?? null;
-  const nav = role === "ADMIN" ? adminNav : role === "CS" ? csNav : sellerNav;
+  const primaryNav = role === "ADMIN" ? adminNav : role === "CS" ? csNav : sellerCategoryNav;
+  const secondaryNav = role === "SELLER" ? sellerOtherNav : [];
+  const nav = [...primaryNav, ...secondaryNav];
   const authenticated = status === "authenticated";
   const roleLabel = role === "SELLER" ? "卖家" : role === "ADMIN" ? "管理员" : role === "CS" ? "客服" : "";
   const isActive = (item: NavItem) =>
@@ -71,27 +78,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-        <div className="container flex h-20 items-center gap-6">
+        <div className="container flex h-16 items-center gap-4">
           <Brand />
-
-          {authenticated ? (
-            <nav className="hidden min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] md:flex [&::-webkit-scrollbar]:hidden">
-              {nav.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition-colors",
-                    isActive(item)
-                      ? "bg-secondary font-medium text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          ) : null}
 
           <div className="ml-auto flex shrink-0 items-center gap-3 text-sm">
             {authenticated ? (
@@ -123,20 +111,53 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
 
         {authenticated ? (
-          <nav className="flex gap-1 overflow-x-auto border-t px-4 py-2 md:hidden">
-            {nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "whitespace-nowrap rounded-md px-2.5 py-1 text-xs",
-                  isActive(item) ? "bg-secondary font-medium" : "text-muted-foreground",
-                )}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <div className="border-t">
+            <nav className="container hidden flex-wrap items-center gap-1 py-1.5 md:flex">
+              {primaryNav.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors",
+                    isActive(item)
+                      ? "bg-secondary text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              {secondaryNav.length > 0 ? <span aria-hidden className="mx-1 h-4 w-px bg-border" /> : null}
+              {secondaryNav.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "whitespace-nowrap rounded-md px-2 py-1 text-xs transition-colors",
+                    isActive(item)
+                      ? "bg-secondary text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <nav className="container flex flex-wrap gap-1 py-2 md:hidden">
+              {nav.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "whitespace-nowrap rounded-md px-2.5 py-1 text-xs",
+                    isActive(item) ? "bg-secondary font-medium" : "text-muted-foreground",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
         ) : null}
       </header>
       <main className="min-h-[calc(100vh-3.5rem)]">{children}</main>

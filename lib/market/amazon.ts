@@ -6,10 +6,18 @@ export interface AmazonMarketFilterInput {
   forwarderId?: string | null;
   channelId?: string | null;
   warehouseId?: string | null;
+  deadlineWithinDays?: string | null;
 }
 
-/** 亚马逊快拼只允许这 5 个筛选条件，页面隐藏字段（起运城市/目的港/截单）不得带入 */
-const AMAZON_FILTER_KEYS = ["myShipmentId", "countryId", "forwarderId", "channelId", "warehouseId"] as const;
+/** 亚马逊快拼只允许这些筛选条件，页面隐藏字段（起运城市/目的港）不得带入 */
+const AMAZON_FILTER_KEYS = [
+  "myShipmentId",
+  "countryId",
+  "forwarderId",
+  "channelId",
+  "warehouseId",
+  "deadlineWithinDays",
+] as const;
 
 export function buildAmazonMarketQuery(filters: AmazonMarketFilterInput): URLSearchParams {
   const params = new URLSearchParams();

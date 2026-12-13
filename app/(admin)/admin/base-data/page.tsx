@@ -20,6 +20,7 @@ interface Channel {
   divisor: string;
   transitDays: string | null;
   weightBands: { minKg: number; maxKg: number | null }[];
+  expressFirstMile?: boolean;
 }
 interface Forwarder {
   id: string;
@@ -113,6 +114,22 @@ export default function BaseDataPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function toggleExpressFirstMile(id: string, expressFirstMile: boolean) {
+    setBusy(true);
+    setError(null);
+    try {
+      await apiFetch(`/api/channels/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ expressFirstMile }),
+      });
+      setChannels((prev) => prev.map((channel) => (channel.id === id ? { ...channel, expressFirstMile } : channel)));
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function createChannel() {
     setBusy(true);
@@ -291,6 +308,7 @@ export default function BaseDataPage() {
                     <TH>计抛系数</TH>
                     <TH>时效</TH>
                     <TH>重量档位</TH>
+                    <TH>快递派头程</TH>
                   </TR>
                 </THead>
                 <TBody>
@@ -305,6 +323,14 @@ export default function BaseDataPage() {
                         {channel.weightBands
                           .map((band) => `${band.minKg}-${band.maxKg ?? "∞"}kg`)
                           .join(" / ")}
+                      </TD>
+                      <TD>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(channel.expressFirstMile)}
+                          onChange={(e) => void toggleExpressFirstMile(channel.id, e.target.checked)}
+                          className="h-4 w-4 cursor-pointer rounded border-input accent-primary"
+                        />
                       </TD>
                     </TR>
                   ))}

@@ -37,6 +37,7 @@ export const GET = handle(async (req) => {
     laneMatchedOnly: url.searchParams.get("laneMatchedOnly") === "1",
     usLocalTruckOnly: url.searchParams.get("usLocalTruck") === "1",
     amazonWarehouseOnly: url.searchParams.get("amazonWarehouseOnly") === "1",
+    expressFirstMileOnly: url.searchParams.get("expressFirstMile") === "1",
     page: Number(url.searchParams.get("page") ?? 1),
     pageSize: Number(url.searchParams.get("pageSize") ?? 12),
   });

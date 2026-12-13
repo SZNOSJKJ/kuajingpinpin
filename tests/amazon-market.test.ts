@@ -28,7 +28,7 @@ describe("buildAmazonMarketQuery", () => {
     expect(withMine.get("laneMatchedOnly")).toBe("1");
   });
 
-  it("忽略空值与页面隐藏字段，避免带入失效筛选", () => {
+  it("忽略空值与页面隐藏字段，距离截单时间可透传", () => {
     const filters = {
       countryId: "  ",
       forwarderId: "",
@@ -46,7 +46,7 @@ describe("buildAmazonMarketQuery", () => {
     expect(params.has("originCityId")).toBe(false);
     expect(params.has("portId")).toBe(false);
     expect(params.has("city")).toBe(false);
-    expect(params.has("deadlineWithinDays")).toBe(false);
+    expect(params.get("deadlineWithinDays")).toBe("7");
   });
 });
 

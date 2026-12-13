@@ -13,6 +13,7 @@ type NavItem = { href: string; label: string; exact?: boolean };
 const sellerNav: NavItem[] = [
   { href: "/market", label: "拼单广场（可选代理）", exact: true },
   { href: "/market/no-forwarder", label: "拼单广场（不可选代理）" },
+  { href: "/market/express-first-mile", label: "快递派头程拼（不可选代理）" },
   { href: "/market/us-local", label: "美国同城卡派拼单" },
   { href: "/market/amazon", label: "亚马逊快拼" },
   { href: "/orders", label: "我的拼单" },

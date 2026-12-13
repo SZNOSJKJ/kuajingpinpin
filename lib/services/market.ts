@@ -23,6 +23,8 @@ export interface MarketSearchParams {
   usLocalTruckOnly?: boolean | null;
   /** 仅返回亚马逊仓库的货件（亚马逊快拼使用） */
   amazonWarehouseOnly?: boolean | null;
+  /** 仅返回快递派头程渠道的货件（拼单广场-快递派头程拼使用） */
+  expressFirstMileOnly?: boolean | null;
   page?: number;
   pageSize?: number;
 }
@@ -56,6 +58,7 @@ export async function searchMarket(params: MarketSearchParams) {
       active: true,
       ...(params.forwarderId ? { forwarderId: params.forwarderId } : {}),
       ...(params.usLocalTruckOnly ? { usLocalTruck: true } : {}),
+      ...(params.expressFirstMileOnly ? { expressFirstMile: true } : {}),
     },
     ...(params.countryId ? { countryId: params.countryId } : {}),
     ...(params.channelId ? { channelId: params.channelId } : {}),

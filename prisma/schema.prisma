@@ -216,6 +216,8 @@ model Channel {
   active      Boolean     @default(false)
   // 美国同城卡派渠道：尾程由平台派送，按计费重另收尾程派送费
   usLocalTruck Boolean    @default(false)
+  // 快递派头程拼：头程快递类渠道，拼单广场「快递派头程拼」类目专用
+  expressFirstMile Boolean @default(false)
   createdAt   DateTime    @default(now())
   priceLists  PriceList[]
   shipments   Shipment[]

@@ -118,6 +118,7 @@ const CHANNELS = [
   { forwarder: 0, country: "US", name: "美森快船-美国", divisor: "6000", transit: "18-22天", base: 20, transitMode: "SEA" },
   { forwarder: 0, country: "US", name: "空运特快-美国", divisor: "6000", transit: "5-7天", base: 42, transitMode: "AIR" },
   { forwarder: 0, country: "US", name: "美国同城卡派-洛杉矶", divisor: "6000", transit: "2-4天", base: 12, transitMode: "TRUCK", usLocalTruck: true },
+  { forwarder: 0, country: "US", name: "快递派头程-美国", divisor: "6000", transit: "4-7天", base: 38, transitMode: "AIR", expressFirstMile: true },
   { forwarder: 1, country: "GB", name: "欧洲铁路-英国", divisor: "6000", transit: "22-28天", base: 22, transitMode: "RAIL" },
   { forwarder: 1, country: "DE", name: "欧洲铁路-德国", divisor: "6000", transit: "24-30天", base: 21, transitMode: "RAIL" },
   { forwarder: 1, country: "FR", name: "欧洲空运-法国", divisor: "6000", transit: "6-9天", base: 40, transitMode: "AIR" },
@@ -530,6 +531,7 @@ async function seedForwardersChannels() {
         source: "PLATFORM",
         priceTiers: priceTiersFor(item.base),
         usLocalTruck: "usLocalTruck" in item ? Boolean(item.usLocalTruck) : false,
+        expressFirstMile: "expressFirstMile" in item ? Boolean(item.expressFirstMile) : false,
       },
       create: {
         forwarderId: forwarder.id,
@@ -541,6 +543,7 @@ async function seedForwardersChannels() {
         priceTiers: priceTiersFor(item.base),
         active: true,
         usLocalTruck: "usLocalTruck" in item ? Boolean(item.usLocalTruck) : false,
+        expressFirstMile: "expressFirstMile" in item ? Boolean(item.expressFirstMile) : false,
       },
     });
     channels.push({ channel, transitMode: item.transitMode });

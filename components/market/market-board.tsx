@@ -55,6 +55,7 @@ interface Channel {
   forwarderId: string;
   forwarderName: string;
   usLocalTruck?: boolean;
+  expressFirstMile?: boolean;
 }
 interface Port {
   id: string;
@@ -80,15 +81,36 @@ interface MyShipment {
   originCity: { nameCn: string };
 }
 
+/** 拼单广场各类目入口：页面内快捷导航据此渲染，并排除当前所在类目 */
+const MARKET_CATEGORY_LINKS = [
+  { href: "/market", label: "拼单广场（可选代理）" },
+  { href: "/market/no-forwarder", label: "拼单广场（不可选代理）" },
+  { href: "/market/express-first-mile", label: "快递派头程拼" },
+  { href: "/market/us-local", label: "美国同城卡派拼单" },
+  { href: "/market/amazon", label: "亚马逊快拼" },
+] as const;
+
 export function MarketBoard({
   allowForwarder,
   usLocalTruck = false,
   amazon = false,
+  expressFirstMile = false,
 }: {
   allowForwarder: boolean;
   usLocalTruck?: boolean;
   amazon?: boolean;
+  expressFirstMile?: boolean;
 }) {
+  const currentMarketHref = amazon
+    ? "/market/amazon"
+    : expressFirstMile
+      ? "/market/express-first-mile"
+      : usLocalTruck
+        ? "/market/us-local"
+        : allowForwarder
+          ? "/market"
+          : "/market/no-forwarder";
+
   const [result, setResult] = useState<SearchResult | null>(null);
   const [countries, setCountries] = useState<Country[]>([]);
   const [channels, setChannels] = useState<Channel[]>([]);
@@ -118,10 +140,12 @@ export function MarketBoard({
     () =>
       usLocalTruck
         ? channels.filter((channel) => channel.usLocalTruck)
-        : amazon
-          ? channels.filter((channel) => !channel.usLocalTruck)
-          : channels,
-    [channels, usLocalTruck, amazon],
+        : expressFirstMile
+          ? channels.filter((channel) => channel.expressFirstMile)
+          : amazon
+            ? channels.filter((channel) => !channel.usLocalTruck)
+            : channels,
+    [channels, usLocalTruck, amazon, expressFirstMile],
   );
 
   const amazonWarehouses = useMemo(() => filterAmazonWarehouses(warehouses), [warehouses]);
@@ -164,6 +188,7 @@ export function MarketBoard({
             });
             next.set("pageSize", "24");
             if (usLocalTruck) next.set("usLocalTruck", "1");
+            if (expressFirstMile) next.set("expressFirstMile", "1");
             // 不可选代理：选择「我的货件」后，仅展示与其同线路、可拼单的货件
             if (!allowForwarder && filters.myShipmentId) next.set("laneMatchedOnly", "1");
             return next;
@@ -175,7 +200,7 @@ export function MarketBoard({
     } finally {
       setLoading(false);
     }
-  }, [filters, allowForwarder, usLocalTruck, amazon]);
+  }, [filters, allowForwarder, usLocalTruck, amazon, expressFirstMile]);
 
   useEffect(() => {
     void (async () => {
@@ -229,18 +254,22 @@ export function MarketBoard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            {amazon
-              ? "亚马逊快拼"
-              : usLocalTruck
-                ? "美国同城卡派拼单"
-                : allowForwarder
-                  ? "拼单广场（可选代理）"
-                  : "拼单广场（不可选代理）"}
+            {expressFirstMile
+              ? "快递派头程拼"
+              : amazon
+                ? "亚马逊快拼"
+                : usLocalTruck
+                  ? "美国同城卡派拼单"
+                  : allowForwarder
+                    ? "拼单广场（可选代理）"
+                    : "拼单广场（不可选代理）"}
           </h1>
           <p className="hint mt-1">
-            {amazon
-              ? "按国家、代理、渠道与亚马逊仓库代码筛选，仅同渠道、同目的国、同起运城市、同目的港、同亚马逊仓库的货件可拼单；品名统一为「普通货物」"
-              : usLocalTruck
+            {expressFirstMile
+              ? "由平台按渠道统一安排货代（不可选代理），可按国家、渠道、距离截单时间等筛选；仅同渠道、同目的国、同起运城市、同目的港的货件可拼单；品名统一为「普通货物」"
+              : amazon
+                ? "按国家、代理、渠道与亚马逊仓库代码筛选，仅同渠道、同目的国、同起运城市、同目的港、同亚马逊仓库的货件可拼单；品名统一为「普通货物」"
+                : usLocalTruck
                 ? "可指定货代与渠道，仅同渠道、同目的国、同起运城市、同目的地城市可拼单；尾程由平台统一派送，最终报价以平台为准，费用分为代理运费、平台服务费、尾程派送费三笔"
                 : allowForwarder
                   ? "可自主选择货代与渠道，仅展示同渠道、同目的国、同起运城市、同目的港可拼的货件；品名统一为「普通货物」"
@@ -255,25 +284,11 @@ export function MarketBoard({
           >
             在线客服
           </button>
-          {amazon ? (
-            <Link href="/market" className="text-primary hover:underline">
-              拼单广场（可选代理）
+          {MARKET_CATEGORY_LINKS.filter((item) => item.href !== currentMarketHref).map((item) => (
+            <Link key={item.href} href={item.href} className="text-primary hover:underline">
+              {item.label}
             </Link>
-          ) : (
-            <>
-              <Link href="/market/amazon" className="text-primary hover:underline">
-                亚马逊快拼
-              </Link>
-              {usLocalTruck ? null : (
-                <Link
-                  href={allowForwarder ? "/market/no-forwarder" : "/market"}
-                  className="text-primary hover:underline"
-                >
-                  {allowForwarder ? "切换到拼单广场（不可选代理）" : "切换到拼单广场（可选代理）"}
-                </Link>
-              )}
-            </>
-          )}
+          ))}
         </div>
       </div>
 
@@ -424,19 +439,17 @@ export function MarketBoard({
               </Select>
             </Field>
           ) : null}
-          {allowForwarder && !usLocalTruck && !amazon ? (
-            <Field label="距离截单时间">
-              <Select
-                value={filters.deadlineWithinDays}
-                onChange={(event) => setFilters((prev) => ({ ...prev, deadlineWithinDays: event.target.value }))}
-              >
-                <option value="">不限</option>
-                <option value="3">3 天内截单</option>
-                <option value="7">7 天内截单</option>
-                <option value="14">14 天内截单</option>
-              </Select>
-            </Field>
-          ) : null}
+          <Field label="距离截单时间">
+            <Select
+              value={filters.deadlineWithinDays}
+              onChange={(event) => setFilters((prev) => ({ ...prev, deadlineWithinDays: event.target.value }))}
+            >
+              <option value="">不限</option>
+              <option value="3">3 天内截单</option>
+              <option value="7">7 天内截单</option>
+              <option value="14">14 天内截单</option>
+            </Select>
+          </Field>
           <div className="flex items-end">
             <Button className="w-full" onClick={() => void search()}>
               搜索

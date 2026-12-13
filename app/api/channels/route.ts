@@ -26,6 +26,7 @@ export const GET = handle(async () => {
       divisor: channel.divisor.toFixed(2),
       transitDays: channel.transitDays,
       usLocalTruck: channel.usLocalTruck,
+      expressFirstMile: channel.expressFirstMile,
       weightBands: Array.isArray(channel.priceTiers)
         ? (channel.priceTiers as { minKg?: number; maxKg?: number | null }[]).map((tier) => ({
             minKg: tier.minKg ?? 0,

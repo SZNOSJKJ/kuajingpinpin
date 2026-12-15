@@ -2,11 +2,24 @@ import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { handle, ok, parseJson, ApiError } from "@/lib/api";
-import { requireRole } from "@/lib/auth";
+import { getSessionUser, requireRole } from "@/lib/auth";
 
-export const GET = handle(async () => {
+export const GET = handle(async (req) => {
+  const url = new URL(req.url);
+  // mine=1：拼单广场筛选使用，只返回当前卖家自己添加的货代名下渠道
+  const onlyMine = url.searchParams.get("mine") === "1";
+  let submittedBy: string | null = null;
+  if (onlyMine) {
+    const user = await getSessionUser();
+    if (!user) throw new ApiError(401, "UNAUTHENTICATED", "请先登录");
+    submittedBy = user.id;
+  }
+
   const channels = await prisma.channel.findMany({
-    where: { active: true },
+    where: {
+      active: true,
+      ...(submittedBy ? { forwarder: { submittedBy } } : {}),
+    },
     orderBy: [{ country: { nameCn: "asc" } }, { name: "asc" }],
     include: {
       country: { select: { id: true, nameCn: true, code: true } },

@@ -13,6 +13,8 @@ const ALLOWED_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".pdf"]);
 
 const schema = z.object({
   email: z.string().trim().email("邮箱格式不正确"),
+  // 中国大陆手机号，用于手机号登录
+  phone: z.string().trim().regex(/^1[3-9]\d{9}$/, "手机号格式不正确"),
   password: z
     .string()
     .min(8, "密码至少 8 位")
@@ -38,6 +40,7 @@ export const POST = handle(async (req) => {
 
   const body = schema.parse({
     email: readText(form, "email"),
+    phone: readText(form, "phone"),
     password: readText(form, "password"),
     company: readText(form, "company"),
     companyType: readText(form, "companyType"),
@@ -63,6 +66,9 @@ export const POST = handle(async (req) => {
   const exists = await prisma.user.findUnique({ where: { email } });
   if (exists) throw new ApiError(409, "EMAIL_EXISTS", "该邮箱已注册");
 
+  const phoneExists = await prisma.user.findUnique({ where: { phone: body.phone } });
+  if (phoneExists) throw new ApiError(409, "PHONE_EXISTS", "该手机号已被注册");
+
   // 先校验邀请码，避免账号已创建却绑定失败
   const inviteCode = await resolveInviteCodeOrThrow(body.inviteCode);
 
@@ -84,6 +90,7 @@ export const POST = handle(async (req) => {
     user = await prisma.user.create({
       data: {
         email,
+        phone: body.phone,
         password: await bcrypt.hash(body.password, 10),
         company: body.company,
         role: "SELLER",

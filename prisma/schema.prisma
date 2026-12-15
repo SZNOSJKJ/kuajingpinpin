@@ -111,6 +111,8 @@ enum CsStatus {
 model User {
   id           String     @id @default(cuid())
   email        String     @unique
+  // 手机号：唯一，用于手机号登录；老账号可为空
+  phone        String?    @unique
   password     String
   role         Role       @default(SELLER)
   company      String?

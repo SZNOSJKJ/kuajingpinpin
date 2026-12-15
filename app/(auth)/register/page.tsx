@@ -18,6 +18,7 @@ export default function RegisterPage() {
   const [companyType, setCompanyType] = useState<CompanyType>("SELLER");
   const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [inviteCode, setInviteCode] = useState("");
   const [license, setLicense] = useState<File | null>(null);
@@ -49,12 +50,13 @@ export default function RegisterPage() {
       form.append("companyType", companyType);
       form.append("company", company);
       form.append("email", email);
+      form.append("phone", phone);
       form.append("password", password);
       if (inviteCode.trim()) form.append("inviteCode", inviteCode.trim());
       form.append("license", license);
 
       await apiFetch("/api/register", { method: "POST", body: form });
-      const result = await signIn("credentials", { email, password, redirect: false });
+      const result = await signIn("credentials", { account: email, password, agreed: "true", redirect: false });
       if (!result || result.error) {
         router.push("/login");
         return;
@@ -69,7 +71,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="container flex min-h-[calc(100vh-3.5rem)] items-center justify-center py-12">
+    <div className="container flex min-h-full items-center justify-center py-12">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-xl">注册卖家账号</CardTitle>
@@ -119,6 +121,19 @@ export default function RegisterPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
+              />
+            </Field>
+            <Field label="手机号" hint="用于手机号登录，注册后可在登录页选择手机号登录">
+              <Input
+                type="tel"
+                required
+                inputMode="numeric"
+                pattern="1[3-9][0-9]{9}"
+                maxLength={11}
+                autoComplete="tel"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value.replace(/\D/g, ""))}
+                placeholder="13800138000"
               />
             </Field>
             <Field label="密码" hint="至少 8 位，必须同时包含字母和数字">

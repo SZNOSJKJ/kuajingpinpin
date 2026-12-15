@@ -374,9 +374,10 @@ async function seedUsers() {
 
   const admin = await prisma.user.upsert({
     where: { email: "admin@pinyunbao.com" },
-    update: { role: "ADMIN", verified: true, verifyStatus: "APPROVED" },
+    update: { role: "ADMIN", verified: true, verifyStatus: "APPROVED", phone: "13800138000" },
     create: {
       email: "admin@pinyunbao.com",
+      phone: "13800138000",
       password,
       role: "ADMIN",
       verified: true, verifyStatus: "APPROVED",
@@ -410,9 +411,10 @@ async function seedUsers() {
 
   const seller1 = await prisma.user.upsert({
     where: { email: "seller1@pinyunbao.com" },
-    update: { role: "SELLER", verified: true, verifyStatus: "APPROVED" },
+    update: { role: "SELLER", verified: true, verifyStatus: "APPROVED", phone: "13800138001" },
     create: {
       email: "seller1@pinyunbao.com",
+      phone: "13800138001",
       password,
       role: "SELLER",
       verified: true, verifyStatus: "APPROVED",
@@ -422,9 +424,10 @@ async function seedUsers() {
 
   const seller2 = await prisma.user.upsert({
     where: { email: "seller2@pinyunbao.com" },
-    update: { role: "SELLER", verified: true, verifyStatus: "APPROVED" },
+    update: { role: "SELLER", verified: true, verifyStatus: "APPROVED", phone: "13800138002" },
     create: {
       email: "seller2@pinyunbao.com",
+      phone: "13800138002",
       password,
       role: "SELLER",
       verified: true, verifyStatus: "APPROVED",

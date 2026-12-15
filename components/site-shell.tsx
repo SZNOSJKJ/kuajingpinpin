@@ -76,7 +76,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
         <div className="container flex h-16 items-center gap-4">
           <Brand />
@@ -160,7 +160,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </div>
         ) : null}
       </header>
-      <main className="min-h-[calc(100vh-3.5rem)]">{children}</main>
+      <main className="flex-1">{children}</main>
+      <footer className="border-t py-4 text-center text-xs text-muted-foreground">
+        <a
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noreferrer"
+          className="transition-colors hover:text-foreground hover:underline"
+        >
+          粤ICP备2021147054号-2
+        </a>
+      </footer>
     </div>
   );
 }

@@ -90,6 +90,29 @@ const MARKET_CATEGORY_LINKS = [
   { href: "/market/amazon", label: "亚马逊快拼" },
 ] as const;
 
+// 通用企业后缀：脱敏时保留，避免暴露货代品牌关键词
+const FORWARDER_SUFFIXES = [
+  "国际货运代理有限公司",
+  "国际物流有限公司",
+  "货运代理有限公司",
+  "供应链有限公司",
+  "物流有限公司",
+  "国际货运代理",
+  "国际物流",
+  "货运代理",
+  "供应链",
+  "物流",
+  "有限公司",
+];
+
+/** 可拼货件卡片脱敏货代名：保留首部与通用后缀，中间品牌关键词用 *** 代替 */
+function maskForwarderName(name: string): string {
+  const suffix = FORWARDER_SUFFIXES.find((item) => name.endsWith(item)) ?? "";
+  const head = suffix ? name.slice(0, name.length - suffix.length) : name;
+  const kept = head.slice(0, 2);
+  return `${kept}***${suffix}`;
+}
+
 export function MarketBoard({
   allowForwarder,
   usLocalTruck = false,
@@ -207,7 +230,7 @@ export function MarketBoard({
       try {
         const [countryData, channelData, shipmentData, portData, warehouseData] = await Promise.all([
           apiFetch<Country[]>("/api/countries"),
-          apiFetch<Channel[]>("/api/channels"),
+          apiFetch<Channel[]>("/api/channels?mine=1"),
           apiFetch<MyShipment[]>("/api/shipments?status=PENDING_REVIEW"),
           apiFetch<Port[]>("/api/ports"),
           apiFetch<Warehouse[]>("/api/warehouses"),
@@ -358,14 +381,14 @@ export function MarketBoard({
             </Field>
           ) : null}
           {allowForwarder ? (
-            <Field label={amazon ? "代理（货代）" : "货代"}>
+            <Field label={amazon ? "代理（货代）" : "货代"} hint="仅显示你在「我的货代」中添加的货代">
               <Select
                 value={filters.forwarderId}
                 onChange={(event) =>
                   setFilters((prev) => ({ ...prev, forwarderId: event.target.value, channelId: "" }))
                 }
               >
-                <option value="">全部</option>
+                <option value="">{forwarders.length === 0 ? "暂无自己添加的货代" : "全部"}</option>
                 {forwarders.map((forwarder) => (
                   <option key={forwarder.id} value={forwarder.id}>
                     {forwarder.name}
@@ -484,7 +507,7 @@ export function MarketBoard({
                       {item.portName ? ` · ${item.portName}` : ""}
                     </CardTitle>
                     <p className="hint">
-                      {allowForwarder ? `${item.forwarderName} · ` : ""}
+                      {allowForwarder ? `${maskForwarderName(item.forwarderName)} · ` : ""}
                       {item.channelName}
                       {item.channelTransitDays ? ` · ${item.channelTransitDays}` : ""}
                     </p>

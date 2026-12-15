@@ -476,7 +476,7 @@ export function SupportChatWidget() {
         type="button"
         aria-label={open ? "收起在线客服" : "打开在线客服"}
         onClick={() => setOpen((value) => !value)}
-        className="hidden h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 sm:flex"
+        className="hidden h-14 w-14 items-center justify-center rounded-full bg-primary/65 text-primary-foreground shadow-md transition-all hover:scale-105 hover:bg-primary/85 hover:shadow-lg sm:flex"
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
       </button>
